@@ -1,5 +1,4 @@
 #include "billi/protocol/router.hpp"
-#include <cassert>
 using namespace billi::protocol;
 struct Echo final : IManager {
  ManagerId id() const noexcept override { return ManagerId::Language; }
@@ -7,13 +6,16 @@ struct Echo final : IManager {
  void tick(std::uint32_t) noexcept override {}
 };
 int main() {
- Message m{}; assert(valid_message(m));
+ Message m{};
+ if (!valid_message(m)) return 1;
  m.header.payload_size = static_cast<std::uint16_t>(kMaxPayloadBytes+1);
- assert(!valid_message(m));
- Router r; Echo e; assert(r.add(&e));
+ if (valid_message(m)) return 2;
+ Router r; Echo e;
+ if (!r.add(&e)) return 3;
  Message request{}, response{};
  request.header.destination=ManagerId::Language;
- assert(r.dispatch(request,response)==Status::Ok);
+ if (r.dispatch(request,response)!=Status::Ok) return 4;
  request.header.priority=Priority::Emergency;
- assert(r.dispatch(request,response)==Status::Rejected);
+ if (r.dispatch(request,response)!=Status::Rejected) return 5;
+ return 0;
 }
