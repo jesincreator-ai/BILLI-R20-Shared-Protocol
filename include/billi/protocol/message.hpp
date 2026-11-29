@@ -30,8 +30,13 @@ constexpr bool valid_manager(ManagerId id) {
   return static_cast<std::uint8_t>(id) >= 1 && static_cast<std::uint8_t>(id) <= 8;
 }
 constexpr bool valid_message(const Message& m) {
+  const auto type = static_cast<std::uint8_t>(m.header.type);
+  const auto priority = static_cast<std::uint8_t>(m.header.priority);
   return m.header.major == kProtocolMajor &&
          valid_manager(m.header.source) && valid_manager(m.header.destination) &&
+         type >= static_cast<std::uint8_t>(MessageType::Register) &&
+         type <= static_cast<std::uint8_t>(MessageType::Cancel) &&
+         priority <= static_cast<std::uint8_t>(Priority::Emergency) &&
          m.header.payload_size <= kMaxPayloadBytes && m.header.timeout_ms > 0;
 }
 } // namespace billi::protocol
